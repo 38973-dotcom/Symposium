@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keratoconus Case Files</title>
+  <style>
+    :root {
+      --paper: #fffaf5;
+      --surface: #ffffff;
+      --ink: #1e2433;
+      --muted: #5c667a;
+      --line: #e8dfd5;
+      --accent: #3b6e8c;
+      --accent-soft: #e7f1f7;
+      --coral: #d96b62;
+      --coral-soft: #fdeceb;
+      --mint: #2b8a68;
+      --mint-soft: #e6f5ef;
+      --butter: #c98a2e;
+      --butter-soft: #fdf4e4;
+      --lavender: #7a5ea8;
+      --lavender-soft: #f2edf9;
+      --shadow: 0 10px 26px rgba(30, 36, 51, 0.06);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--paper);
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      line-height: 1.55;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Cutesy ophthalmology background layer */
+    .oph-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.42;
+    }
+
+    .oph-item {
+      position: absolute;
+      animation: floatGentle 9s ease-in-out infinite;
+    }
+
+    .oph-item:nth-child(even) {
+      animation-duration: 12s;
+      animation-direction: reverse;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-10px) rotate(3deg);
+      }
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      animation: popIn 0.3s ease;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1.5px solid #c5dce9;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 3.2vw, 1.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .hud-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .hud-tile {
+      border-radius: 14px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--line);
+      background: #fdfbf8;
+    }
+
+    .hud-tile.case-tile {
+      background: var(--accent-soft);
+      border-color: #c8dfed;
+    }
+
+    .hud-tile.score-tile {
+      background: var(--butter-soft);
+      border-color: #f3dfb8;
+    }
+
+    .hud-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .hud-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .reset-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 54px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .reset-btn:hover {
+      background: #f6f1eb;
+      transform: translateY(-1px);
+    }
+
+    .progress-box {
+      margin-top: 14px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-rail {
+      height: 9px;
+      border-radius: 999px;
+      background: #efe8df;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--mint));
+      transition: width 0.4s ease;
+    }
+
+    .case-banner {
+      background: linear-gradient(120deg, #fff5eb 0%, #f1f7fb 100%);
+      border: 1.5px solid #e2d8cc;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      animation: popIn 0.3s ease;
+    }
+
+    .case-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--lavender-soft);
+      color: var(--lavender);
+    }
+
+    .pts-rule {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .case-title {
+      font-size: clamp(1.18rem, 2.8vw, 1.48rem);
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .case-desc {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-top: 2px;
+    }
+
+    .section-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-top h2 {
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .pill-note {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .clue-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 620px) {
+      .clue-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .clue-btn {
+      border: 1.5px solid var(--line);
+      background: #fdfbf8;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .clue-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .clue-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .clue-step {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .clue-title {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .clue-detail {
+      border: 1.5px solid #dde7ee;
+      background: #fcfdfe;
+      border-radius: 15px;
+      padding: 15px;
+      animation: popIn 0.22s ease;
+    }
+
+    .clue-detail h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .clue-detail p {
+      font-size: 0.94rem;
+      color: #2c3545;
+    }
+
+    .topo-card {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (min-width: 540px) {
+      .topo-card {
+        grid-template-columns: 145px 1fr;
+      }
+    }
+
+    .topo-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .topo-stat {
+      background: #f9f6f2;
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .topo-stat span {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .topo-stat strong {
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-choice {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 15px;
+      padding: 14px 15px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.18s ease;
+    }
+
+    .option-choice:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f7fbfe;
+      transform: translateX(3px);
+    }
+
+    .option-choice:disabled {
+      cursor: default;
+    }
+
+    .letter-tag {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--lavender-soft);
+      color: var(--lavender);
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .option-choice.correct {
+      border-color: var(--mint);
+      background: var(--mint-soft);
+    }
+
+    .option-choice.correct .letter-tag {
+      background: var(--mint);
+      color: #ffffff;
+    }
+
+    .option-choice.wrong {
+      border-color: var(--coral);
+      background: var(--coral-soft);
+    }
+
+    .option-choice.wrong .letter-tag {
+      background: var(--coral);
+      color: #ffffff;
+    }
+
+    .debrief-box {
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      animation: popIn 0.28s ease;
+    }
+
+    .debrief-box.correct-box {
+      border-color: #9ad8c0;
+      background: #f5fbf8;
+    }
+
+    .debrief-box.wrong-box {
+      border-color: #f1beb9;
+      background: #fff8f7;
+    }
+
+    .debrief-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .score-pill {
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--butter-soft);
+      color: var(--butter);
+    }
+
+    .debrief-text {
+      font-size: 0.94rem;
+      color: #263042;
+      margin-bottom: 14px;
+    }
+
+    .primary-btn {
+      border: none;
+      border-radius: 13px;
+      padding: 12px 18px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--accent);
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .primary-btn:hover {
+      background: #2f5b75;
+      transform: translateY(-1px);
+    }
+
+    .finish-card {
+      text-align: center;
+      padding: 26px 20px;
+    }
+
+    .finish-score {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--accent);
+      margin: 10px 0;
+    }
+
+    .disclaimer {
+      margin-top: 20px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid var(--line);
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Cutesy Ophthalmology Background -->
+  <div class="oph-bg" aria-hidden="true">
+    <svg class="oph-item" style="top: 6%; left: 5%;" width="74" height="44" viewBox="0 0 74 44">
+      <path d="M4 22 Q37 -4 70 22 Q37 48 4 22 Z" fill="#e7f1f7" stroke="#6c9bb8" stroke-width="2.5"/>
+      <circle cx="37" cy="22" r="10" fill="#b7d7ea" stroke="#3b6e8c" stroke-width="2"/>
+      <circle cx="37" cy="22" r="4.5" fill="#1e2433"/>
+      <circle cx="40" cy="19" r="1.8" fill="#ffffff"/>
+    </svg>
+
+    <svg class="oph-item" style="top: 14%; right: 6%;" width="86" height="36" viewBox="0 0 86 36">
+      <circle cx="22" cy="18" r="12" fill="#fdeceb" stroke="#d96b62" stroke-width="2.5"/>
+      <circle cx="64" cy="18" r="12" fill="#fdeceb" stroke="#d96b62" stroke-width="2.5"/>
+      <path d="M34 18 Q43 12 52 18" fill="none" stroke="#d96b62" stroke-width="2.5"/>
+      <line x1="2" y1="15" x2="10" y2="17" stroke="#d96b62" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="76" y1="17" x2="84" y2="15" stroke="#d96b62" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+
+    <svg class="oph-item" style="top: 44%; left: 3%;" width="66" height="66" viewBox="0 0 66 66">
+      <circle cx="33" cy="33" r="24" fill="none" stroke="#c98a2e" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="33" cy="33" r="13" fill="#fdf4e4" stroke="#c98a2e" stroke-width="2"/>
+      <circle cx="37" cy="37" r="5" fill="#d96b62"/>
+    </svg>
+
+    <svg class="oph-item" style="top: 52%; right: 4%;" width="68" height="68" viewBox="0 0 68 68">
+      <path d="M20 44 Q34 12 48 44" fill="none" stroke="#7a5ea8" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="34" cy="46" rx="18" ry="6" fill="#f2edf9" stroke="#7a5ea8" stroke-width="2"/>
+      <circle cx="34" cy="24" r="3" fill="#7a5ea8"/>
+    </svg>
+
+    <svg class="oph-item" style="bottom: 10%; left: 8%;" width="76" height="44" viewBox="0 0 76 44">
+      <path d="M5 22 Q38 0 71 22 Q38 44 5 22 Z" fill="#e6f5ef" stroke="#2b8a68" stroke-width="2.2"/>
+      <circle cx="38" cy="22" r="9" fill="#b4e3d2" stroke="#2b8a68" stroke-width="2"/>
+      <circle cx="38" cy="22" r="4" fill="#1e2433"/>
+      <circle cx="40.5" cy="19.5" r="1.6" fill="#ffffff"/>
+    </svg>
+
+    <svg class="oph-item" style="bottom: 14%; right: 9%;" width="64" height="64" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="20" fill="#e7f1f7" stroke="#3b6e8c" stroke-width="2"/>
+      <line x1="32" y1="6" x2="32" y2="58" stroke="#3b6e8c" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <line x1="6" y1="32" x2="58" y2="32" stroke="#3b6e8c" stroke-width="1.5" stroke-dasharray="3 3"/>
+    </svg>
+  </div>
+
+  <div class="page-wrap">
+    <header class="card">
+      <div class="header-top">
+        <div class="title-group">
+          <div class="emblem">
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+              <path d="M2 14 Q14 3 26 14 Q14 25 2 14 Z" fill="#ffffff" stroke="#3b6e8c" stroke-width="2.2"/>
+              <circle cx="14" cy="14" r="5" fill="#3b6e8c"/>
+              <circle cx="15.8" cy="12.2" r="1.6" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Keratoconus Case Files</h1>
+            <p class="subtitle">Inspect all 4 clues, then pick the best management plan for each patient.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-row">
+        <div class="hud-tile case-tile">
+          <div class="hud-label">Case File</div>
+          <div class="hud-value" id="caseCounter">1 / 4</div>
+        </div>
+        <div class="hud-tile score-tile">
+          <div class="hud-label">Score</div>
+          <div class="hud-value" id="scoreCounter">0 pts</div>
+        </div>
+        <div>
+          <button class="reset-btn" id="restartBtn" type="button">Reset Game</button>
+        </div>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-top">
+          <span>Cases Completed</span>
+          <span id="progressLabel">0%</span>
+        </div>
+        <div class="progress-rail">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+    </header>
+
+    <main id="gameArea"></main>
+
+    <footer class="disclaimer">
+      <strong>Educational Simulation Notice:</strong> This game is an educational training simulation for optometry and ophthalmology learners and is not medical advice.
+    </footer>
+  </div>
+
+  <script>
+    const CASES = [
+      {
+        id: 1,
+        tag: "Case 1 of 4",
+        title: "The Track Sprinter With Shifting Cylinder",
+        subtitle: "Teenage athlete with allergy-related eye rubbing and progressive steepening",
+        clues: {
+          history: {
+            tab: "Patient History",
+            heading: "Clue 1: Patient History",
+            body: "16-year-old sprinter with seasonal eye allergies who rubs both eyes frequently after outdoor workouts. Astigmatism increased by +1.75 D over the past 6 months."
+          },
+          tomography: {
+            tab: "Pentacam / Topo",
+            heading: "Clue 2: Pentacam / Tomography",
+            body: "Inferior-temporal cone steepening with confirmed progression on repeat scans. Kmax steepened from 46.8 D to 49.4 D in 6 months.",
+            kmax: "49.4 D (Progressive)",
+            pachymetry: "448 µm",
+            spotX: 106,
+            spotY: 90,
+            color: "#d96b62"
+          },
+          slitlamp: {
+            tab: "Slit-Lamp",
+            heading: "Clue 3: Slit-Lamp Findings",
+            body: "Central cornea is clear with no central scar or hydrops. Mild inferior Fleischer ring present; stromal clarity preserved."
+          },
+          lens: {
+            tab: "Lens Trial",
+            heading: "Clue 4: Contact Lens Trial",
+            body: "Patient still sees 20/25 with trial correction and tolerates diagnostic lenses comfortably, but active steepening needs stabilization."
+          }
+        },
+        options: [
+          "Corneal Cross-Linking (CXL)",
+          "CAIRS (Corneal Allogeneic Intrastromal Ring Segments)",
+          "Scleral / Specialty Contact Lenses",
+          "Donor Cornea (DALK or PKP)"
+        ],
+        correctIndex: 0,
+        debrief: "Active progression in a young patient with thinnest pachymetry of 448 µm (>400 µm standard threshold) points to Corneal Cross-Linking (CXL) to stiffen the cornea and halt further ectasia."
+      },
+      {
+        id: 2,
+        tag: "Case 2 of 4",
+        title: "The Designer With Lens Decentration",
+        subtitle: "Stable moderate cone with clear center but poor lens alignment",
+        clues: {
+          history: {
+            tab: "Patient History",
+            heading: "Clue 1: Patient History",
+            body: "27-year-old graphic designer. Stopped eye-rubbing 2 years ago after allergy management; serial scans over 18 months show stable curvature."
+          },
+          tomography: {
+            tab: "Pentacam / Topo",
+            heading: "Clue 2: Pentacam / Tomography",
+            body: "Moderate asymmetric inferotemporal cone with irregular astigmatism; Kmax steady at 51.2 D over 18 months.",
+            kmax: "51.2 D (Stable)",
+            pachymetry: "462 µm",
+            spotX: 110,
+            spotY: 88,
+            color: "#c98a2e"
+          },
+          slitlamp: {
+            tab: "Slit-Lamp",
+            heading: "Clue 3: Slit-Lamp Findings",
+            body: "Clear central visual axis with mild Vogt's striae and partial Fleischer ring. No central corneal scar."
+          },
+          lens: {
+            tab: "Lens Trial",
+            heading: "Clue 4: Contact Lens Trial",
+            body: "Corneal RGP lens rides off-center and causes edge discomfort after a few hours; goal is to regularize and flatten the irregular cone."
+          }
+        },
+        options: [
+          "Corneal Cross-Linking (CXL)",
+          "CAIRS (Corneal Allogeneic Intrastromal Ring Segments)",
+          "Scleral / Specialty Contact Lenses",
+          "Donor Cornea (DALK or PKP)"
+        ],
+        correctIndex: 1,
+        debrief: "With documented stability, a clear central cornea, adequate thickness (462 µm), and lens decentration/regularization needs, CAIRS helps reshape and flatten the cone."
+      },
+      {
+        id: 3,
+        tag: "Case 3 of 4",
+        title: "The Architect With Crisp Scleral Vision",
+        subtitle: "Long-term stable keratoconus with clear visual axis and good lens fit",
+        clues: {
+          history: {
+            tab: "Patient History",
+            heading: "Clue 1: Patient History",
+            body: "34-year-old architect diagnosed in his early 20s. No eye-rubbing and confirmed stability across 3 years of follow-up scans."
+          },
+          tomography: {
+            tab: "Pentacam / Topo",
+            heading: "Clue 2: Pentacam / Tomography",
+            body: "Inferior cone with Kmax unchanged at 48.6 D for 3 years; thinnest pachymetry 455 µm with no progressive thinning.",
+            kmax: "48.6 D (Stable)",
+            pachymetry: "455 µm",
+            spotX: 104,
+            spotY: 87,
+            color: "#2b8a68"
+          },
+          slitlamp: {
+            tab: "Slit-Lamp",
+            heading: "Clue 3: Slit-Lamp Findings",
+            body: "Clear central cornea with faint Vogt's striae that clear on light pressure; no apical scarring."
+          },
+          lens: {
+            tab: "Lens Trial",
+            heading: "Clue 4: Contact Lens Trial",
+            body: "Scleral lens vaults cleanly over the cornea, giving 20/20 acuity and comfortable all-day wear without needing surgery."
+          }
+        },
+        options: [
+          "Corneal Cross-Linking (CXL)",
+          "CAIRS (Corneal Allogeneic Intrastromal Ring Segments)",
+          "Scleral / Specialty Contact Lenses",
+          "Donor Cornea (DALK or PKP)"
+        ],
+        correctIndex: 2,
+        debrief: "When keratoconus is stable, the central cornea is clear, and scleral lenses provide crisp, comfortable vision, Scleral / Specialty Contact Lenses are the right choice."
+      },
+      {
+        id: 4,
+        tag: "Case 4 of 4",
+        title: "The Post-Hydrops Central Scar",
+        subtitle: "Severe thinning and dense central opacity blocking vision",
+        clues: {
+          history: {
+            tab: "Patient History",
+            heading: "Clue 1: Patient History",
+            body: "41-year-old worker with advanced keratoconus and past corneal hydrops over a year ago. Glasses provide minimal improvement."
+          },
+          tomography: {
+            tab: "Pentacam / Topo",
+            heading: "Clue 2: Pentacam / Tomography",
+            body: "Marked ectasia with Kmax at 61.5 D and severe focal thinning down to 335 µm.",
+            kmax: "61.5 D (Advanced)",
+            pachymetry: "335 µm",
+            spotX: 98,
+            spotY: 85,
+            color: "#b83b35"
+          },
+          slitlamp: {
+            tab: "Slit-Lamp",
+            heading: "Clue 3: Slit-Lamp Findings",
+            body: "Dense central corneal scar across the visual axis following prior hydrops, with pronounced stromal thinning."
+          },
+          lens: {
+            tab: "Lens Trial",
+            heading: "Clue 4: Contact Lens Trial",
+            body: "Diagnostic specialty/scleral lenses cannot restore functional vision (limited to 20/120) because dense central scarring obstructs the visual axis."
+          }
+        },
+        options: [
+          "Corneal Cross-Linking (CXL)",
+          "CAIRS (Corneal Allogeneic Intrastromal Ring Segments)",
+          "Scleral / Specialty Contact Lenses",
+          "Donor Cornea (DALK or PKP)"
+        ],
+        correctIndex: 3,
+        debrief: "Severe thinning (335 µm) combined with a dense central scar limiting vision even with specialty lenses calls for a Donor Cornea (DALK or PKP)."
+      }
+    ];
+
+    const CORRECT_POINTS = 100;
+    const WRONG_POINTS = 0;
+
+    let gameState = {
+      index: 0,
+      score: 0,
+      activeClue: "history",
+      answered: false,
+      selectedOption: null,
+      completed: 0
+    };
+
+    const gameArea = document.getElementById("gameArea");
+    const caseCounter = document.getElementById("caseCounter");
+    const scoreCounter = document.getElementById("scoreCounter");
+    const progressLabel = document.getElementById("progressLabel");
+    const progressBar = document.getElementById("progressBar");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function updateHud() {
+      const total = CASES.length;
+      caseCounter.textContent = `${Math.min(gameState.index + 1, total)} / ${total}`;
+      scoreCounter.textContent = `${gameState.score} pts`;
+      const pct = Math.round((gameState.completed / total) * 100);
+      progressLabel.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    function renderTopo(clue) {
+      return `
+        <div class="topo-card">
+          <svg viewBox="0 0 170 126" width="100%" height="112" aria-label="Corneal tomography preview">
+            <rect x="4" y="4" width="162" height="118" rx="12" fill="#fcfaf7" stroke="#e5ddd3"/>
+            <circle cx="85" cy="63" r="42" fill="#e7f1f7" stroke="#8fb5cb" stroke-dasharray="3 3"/>
+            <circle cx="85" cy="63" r="24" fill="#fdf4e4" stroke="#d4a459" stroke-dasharray="2 2"/>
+            <circle cx="${clue.spotX}" cy="${clue.spotY}" r="7" fill="${clue.color}" stroke="#ffffff" stroke-width="2"/>
+            <line x1="85" y1="14" x2="85" y2="112" stroke="#ddd4c8" stroke-width="1"/>
+            <line x1="35" y1="63" x2="135" y2="63" stroke="#ddd4c8" stroke-width="1"/>
+          </svg>
+          <div class="topo-stats">
+            <div class="topo-stat">
+              <span>Kmax</span>
+              <strong>${clue.kmax}</strong>
+            </div>
+            <div class="topo-stat">
+              <span>Thinnest Pachymetry</span>
+              <strong>${clue.pachymetry}</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGame() {
+      updateHud();
+
+      if (gameState.index >= CASES.length) {
+        const maxScore = CASES.length * CORRECT_POINTS;
+        gameArea.innerHTML = `
+          <section class="card finish-card">
+            <span class="badge">All Cases Reviewed</span>
+            <h2 style="margin-top:8px;">Game Summary</h2>
+            <div class="finish-score">${gameState.score} / ${maxScore} pts</div>
+            <p class="subtitle" style="margin-bottom:16px;">
+              You scored ${CORRECT_POINTS} points for each correct management choice and ${WRONG_POINTS} points for missed choices.
+            </p>
+            <button type="button" class="primary-btn" id="playAgainBtn">Play Again</button>
+          </section>
+        `;
+        document.getElementById("playAgainBtn").addEventListener("click", resetGame);
+        return;
+      }
+
+      const currentCase = CASES[gameState.index];
+      const clueOrder = ["history", "tomography", "slitlamp", "lens"];
+      const activeClueObj = currentCase.clues[gameState.activeClue];
+      const letters = ["A", "B", "C", "D"];
+
+      const isCorrect = gameState.selectedOption === currentCase.correctIndex;
+      const pointsAwarded = gameState.answered ? (isCorrect ? CORRECT_POINTS : WRONG_POINTS) : 0;
+
+      gameArea.innerHTML = `
+        <section class="case-banner">
+          <div class="case-meta">
+            <span class="badge">${currentCase.tag}</span>
+            <span class="pts-rule">Correct: +${CORRECT_POINTS} pts • Wrong: ${WRONG_POINTS} pts</span>
+          </div>
+          <div class="case-title">${currentCase.title}</div>
+          <div class="case-desc">${currentCase.subtitle}</div>
+        </section>
+
+        <section class="card">
+          <div class="section-top">
+            <h2>Inspect Clue Cards</h2>
+            <span class="pill-note">4 Clues Available</span>
+          </div>
+
+          <div class="clue-grid">
+            ${clueOrder.map((key, idx) => {
+              const item = currentCase.clues[key];
+              const activeCls = gameState.activeClue === key ? "active" : "";
+              return `
+                <button type="button" class="clue-btn ${activeCls}" data-clue="${key}">
+                  <span class="clue-step">Clue ${idx + 1}</span>
+                  <span class="clue-title">${item.tab}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="clue-detail">
+            <h3>${activeClueObj.heading}</h3>
+            <p>${activeClueObj.body}</p>
+            ${gameState.activeClue === "tomography" ? renderTopo(activeClueObj) : ""}
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-top">
+            <h2>Choose Management Plan</h2>
+            <span class="pill-note">1 Question • 4 Options</span>
+          </div>
+
+          <div class="options-stack">
+            ${currentCase.options.map((opt, idx) => {
+              let stateClass = "";
+              if (gameState.answered) {
+                if (idx === currentCase.correctIndex) stateClass = "correct";
+                else if (idx === gameState.selectedOption) stateClass = "wrong";
+              }
+              return `
+                <button
+                  type="button"
+                  class="option-choice ${stateClass}"
+                  data-option="${idx}"
+                  ${gameState.answered ? "disabled" : ""}
+                >
+                  <span class="letter-tag">${letters[idx]}</span>
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </section>
+
+        ${gameState.answered ? `
+          <section class="debrief-box ${isCorrect ? "correct-box" : "wrong-box"}">
+            <div class="debrief-head">
+              <h3>${isCorrect ? "Correct Choice" : "Incorrect Choice"}</h3>
+              <span class="score-pill">${isCorrect ? `+${CORRECT_POINTS} pts` : `${WRONG_POINTS} pts`}</span>
+            </div>
+            <p class="debrief-text">${currentCase.debrief}</p>
+            <button type="button" class="primary-btn" id="nextBtn">
+              ${gameState.index + 1 < CASES.length ? "Next Case →" : "See Final Score →"}
+            </button>
+          </section>
+        ` : ""}
+      `;
+
+      gameArea.querySelectorAll(".clue-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          gameState.activeClue = btn.getAttribute("data-clue");
+          renderGame();
+        });
+      });
+
+      gameArea.querySelectorAll(".option-choice").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (gameState.answered) return;
+          const chosen = Number(btn.getAttribute("data-option"));
+          gameState.answered = true;
+          gameState.selectedOption = chosen;
+          gameState.completed += 1;
+          if (chosen === currentCase.correctIndex) {
+            gameState.score += CORRECT_POINTS;
+          }
+          renderGame();
+        });
+      });
+
+      const nextBtn = document.getElementById("nextBtn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          gameState.index += 1;
+          gameState.activeClue = "history";
+          gameState.answered = false;
+          gameState.selectedOption = null;
+          renderGame();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+    }
+
+    function resetGame() {
+      gameState = {
+        index: 0,
+        score: 0,
+        activeClue: "history",
+        answered: false,
+        selectedOption: null,
+        completed: 0
+      };
+      renderGame();
+    }
+
+    restartBtn.addEventListener("click", resetGame);
+    renderGame();
+  </script>
+</body>
+</html>
